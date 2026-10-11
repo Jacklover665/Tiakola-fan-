@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiakola – Titres, featurings et dates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    --bg: #09080d;
+    --gold: #ffb52e;
+    --gold-soft: rgba(255, 181, 46, .55);
+    --violet: #6a3df0;
+    --text: #f7f3ee;
+    --muted: #b8b0a6;
+    --card: rgba(12, 10, 17, .62);
+    --line: rgba(255, 255, 255, .1);
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Poppins", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    overflow: hidden; -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Photo de fond (ou dégradé tant que la photo n'est pas ajoutée) */
+  .bg {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(60% 45% at 80% 12%, rgba(255,181,46,.28), transparent 70%),
+      radial-gradient(70% 55% at 10% 90%, rgba(106,61,240,.35), transparent 70%),
+      #0b0a10;
+    background-size: cover; background-position: center top;
+  }
+  .slide {
+    position: absolute; inset: 0; background-size: cover; background-position: center 18%;
+    opacity: 0; transition: opacity 2.4s ease; transform: scale(1.04);
+  }
+  .slide.on { opacity: 1; animation: kb 16s ease-out forwards; }
+  @keyframes kb { from { transform: scale(1.04); } to { transform: scale(1.15); } }
+  @media (prefers-reduced-motion: reduce) { .slide.on { animation: none; } }
+  .bg::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, rgba(9,8,13,.7) 0%, rgba(9,8,13,.4) 35%, rgba(9,8,13,.78) 100%);
+  }
+
+  /* En-tête */
+  header {
+    position: fixed; z-index: 8; left: 0; right: 0;
+    top: env(safe-area-inset-top, 0px);
+    padding: 14px 18px 26px; pointer-events: none;
+    background: linear-gradient(180deg, rgba(9,8,13,.85), transparent);
+  }
+  header h1 {
+    margin: 0; font-family: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+    font-weight: 400; font-size: clamp(2rem, 8vw, 3rem); letter-spacing: .06em;
+    color: var(--gold); text-shadow: 0 0 22px var(--gold-soft); line-height: 1;
+  }
+  header p { margin: 4px 0 0; font-size: .78rem; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+
+  /* Défilement */
+  .stage {
+    position: fixed; inset: 0; z-index: 5; overflow: hidden; touch-action: none; cursor: grab;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 13%, #000 88%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 13%, #000 88%, transparent 100%);
+  }
+  .stage.drag { cursor: grabbing; }
+  .list { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+  .col { max-width: 700px; margin: 0 auto; padding: 0 16px; }
+  .it { transform-origin: center; will-change: transform, opacity; }
+
+  .year {
+    font-family: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+    font-size: clamp(4rem, 17vw, 7rem); line-height: .95; margin: 34px 0 8px;
+    color: transparent; -webkit-text-stroke: 2px var(--gold); letter-spacing: .04em;
+  }
+  .card {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 13px 16px; margin: 0 0 10px;
+  }
+  .card .l { min-width: 0; }
+  .card .t { font-weight: 600; font-size: clamp(1.02rem, 3.8vw, 1.3rem); line-height: 1.25; overflow-wrap: anywhere; }
+  .card .a { margin-top: 3px; color: var(--muted); font-size: clamp(.82rem, 3vw, .95rem); overflow-wrap: anywhere; }
+  .card .d {
+    flex: none; text-align: right; font-size: .78rem; font-weight: 600; color: var(--gold);
+    border: 1px solid var(--gold-soft); border-radius: 999px; padding: 5px 11px; white-space: nowrap;
+  }
+  .card.album {
+    border-color: var(--gold); margin-top: 6px;
+    background: linear-gradient(120deg, rgba(255,181,46,.2), rgba(106,61,240,.22)), var(--card);
+  }
+  .card.album .t { font-size: clamp(1.25rem, 5vw, 1.7rem); }
+  .card.album .tag {
+    display: inline-block; font-size: .66rem; letter-spacing: .14em; font-weight: 600;
+    color: #1a1204; background: var(--gold); border-radius: 6px; padding: 2px 7px; margin-bottom: 5px;
+  }
+  .foot { text-align: center; color: var(--muted); font-size: .8rem; padding: 40px 10px 120px; }
+
+  /* Contrôles */
+  .ctl {
+    position: fixed; z-index: 30; right: 12px; display: none;
+    width: 46px; height: 46px; border-radius: 50%;
+    border: 2px solid var(--gold); background: rgba(9,8,13,.7); color: var(--text);
+    font: inherit; font-size: 1.05rem; cursor: pointer; align-items: center; justify-content: center;
+  }
+  #sound { top: calc(env(safe-area-inset-top, 0px) + 12px); }
+  #speed { top: calc(env(safe-area-inset-top, 0px) + 66px); font-size: .8rem; font-weight: 600; }
+  body.on .ctl { display: flex; }
+  body.nomusic #sound { display: none; }
+  button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+  .hint {
+    position: fixed; z-index: 6; left: 0; right: 0; text-align: center; font-size: .74rem; color: var(--muted);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); opacity: 0; transition: opacity .6s; pointer-events: none;
+  }
+  body.on .hint { opacity: .75; }
+
+  /* Écran d'entrée */
+  #intro {
+    position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px;
+    background: rgba(9,8,13,.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    transition: opacity .8s ease, visibility .8s ease;
+  }
+  #intro.hide { opacity: 0; visibility: hidden; }
+  #intro h2 {
+    margin: 0; font-family: "Bebas Neue", Impact, "Arial Narrow", sans-serif; font-weight: 400;
+    font-size: clamp(3.4rem, 18vw, 7rem); letter-spacing: .06em; line-height: .95;
+    color: var(--gold); text-shadow: 0 0 34px var(--gold-soft);
+  }
+  #intro p { margin: 0; color: var(--muted); max-width: 320px; }
+  .enter {
+    font: inherit; font-weight: 600; font-size: 1.1rem; color: #1a1204; background: var(--gold);
+    border: 0; border-radius: 999px; padding: 14px 36px; min-height: 52px; cursor: pointer;
+    box-shadow: 0 0 30px var(--gold-soft); animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { transform: scale(1.05); } }
+  @media (prefers-reduced-motion: reduce) { .enter { animation: none; } }
+</style>
+</head>
+<body>
+  <div class="bg" id="bg" role="img" aria-label="Photo de Tiakola"></div>
+
+  <header>
+    <h1>Tiakola</h1>
+    <p>Titres · Artistes · Dates de sortie</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="list" id="list"></div>
+  </div>
+  <div class="hint">Glisse pour avancer ou reculer · maintiens pour mettre en pause</div>
+
+  <div id="intro">
+    <h2>Tiakola</h2>
+    <p>Tous ses titres, ses featurings et leurs dates, en défilement.</p>
+    <button class="enter" id="enter" type="button">Entrer 🎵</button>
+  </div>
+
+  <button class="ctl" id="sound" type="button" aria-label="Couper ou remettre la musique">🔊</button>
+  <button class="ctl" id="speed" type="button" aria-label="Changer la vitesse">×1</button>
+  <audio id="music" loop preload="auto"></audio>
+
+<script>
+  // ✏️ Photo et musique (ajoutées automatiquement quand les fichiers sont fournis)
+  const IMGS = ["assets/photo1.jpg", "assets/photo2.jpg", "assets/photo3.jpg", "assets/photo4.jpg", "assets/photo5.jpg"];
+  const MUSIC_SRC = "assets/mix.mp3";
+  const MIX_SECONDS = 275.04; // durée du mix = durée d'un tour de défilement
+
+  // 📀 Données : [année, type, titre, artistes, date]
+  // type : "a" = album / EP,  "t" = titre.
+  // Années d'après Wikipédia. Date exacte seulement quand elle est confirmée.
+  const D = [
+    [2019,"t","Sombre mélodie","Tiakola","2019"],
+    [2019,"t","Mme Caroline","Liim's ft. Tiakola","2019"],
+    [2019,"t","Snake #3 (Pause)","Prototype ft. Tiakola","2019"],
+
+    [2020,"t","Biberon","Franglish ft. Tiakola & Leto","2020"],
+    [2020,"t","Mood","Liim's ft. Tiakola","2020"],
+    [2020,"t","Dieu Merci","Dadju ft. Tiakola","2020"],
+    [2020,"t","Bob Marley","Prototype ft. Tiakola","2020"],
+
+    [2021,"t","Kassav","Gazo ft. Tiakola","2021"],
+    [2021,"t","Pololo","MHD ft. Tiakola","2021"],
+    [2021,"t","Comme Moi","Ronisia ft. Tiakola","2021"],
+    [2021,"t","Ami ou ennemi","Alonzo ft. Tiakola","2021"],
+    [2021,"t","Prends mes lovés","Dinos ft. Tiakola","2021"],
+    [2021,"t","Mapessa","Leto ft. Tiakola","2021"],
+    [2021,"t","Journée","Niska & Tiakola","2021"],
+    [2021,"t","Pas comme ça","Tayc & Tiakola","2021"],
+    [2021,"t","Mardi gras","Maes ft. Tiakola & Zed","2021"],
+    [2021,"t","Pousse-toi","Tiakola","2021"],
+    [2021,"t","Étincelle (Maradona)","Tiakola","2021"],
+    [2021,"t","La Clé","Tiakola","2021"],
+
+    [2022,"t","Reste-là","Gambino La MG ft. Tiakola","2022"],
+    [2022,"t","Devant Le Nine","Dehmo & Hache-P ft. Tiakola","2022"],
+    [2022,"t","Redescends","SDM ft. Tiakola","2022"],
+    [2022,"t","Bosseur","Rsko ft. Tiakola","2022"],
+    [2022,"a","MÉLO","Tiakola · avec Hamza, Gazo, Niska, SDM et Rsko","27 mai 2022"],
+    [2022,"t","M3lo","Tiakola","27 mai 2022"],
+    [2022,"t","1ntro'p","Tiakola","27 mai 2022"],
+    [2022,"t","#TT","Tiakola","27 mai 2022"],
+    [2022,"t","Arsenik","Tiakola","27 mai 2022"],
+    [2022,"t","Parapluie","Tiakola","27 mai 2022"],
+    [2022,"t","Mode AV","Tiakola ft. Gazo & Niska","27 mai 2022"],
+    [2022,"t","Si j'savais","Tiakola","27 mai 2022"],
+    [2022,"t","Gasolina","Tiakola ft. Rsko","27 mai 2022"],
+    [2022,"t","Soza","Tiakola","27 mai 2022"],
+    [2022,"t","Riri / No camera","Tiakola","27 mai 2022"],
+    [2022,"t","Atasanté","Tiakola ft. Hamza","27 mai 2022"],
+    [2022,"t","Roro","Tiakola ft. SDM","27 mai 2022"],
+    [2022,"t","Coucher de soleil","Tiakola","27 mai 2022"],
+    [2022,"t","R.I.Peace","Tiakola","27 mai 2022"],
+    [2022,"t","Fleurs","Gazo ft. Tiakola","2022"],
+    [2022,"t","Palavé","Rsko ft. Tiakola","2022"],
+    [2022,"t","Quand j'y repense","Mig ft. Tiakola","2022"],
+    [2022,"t","Plus belle la vie, plus belle la mort","Dosseh ft. Tiakola","2022"],
+    [2022,"t","Me Sauvert","Zed ft. Tiakola","2022"],
+    [2022,"t","Mise en garde","Tiakola","2022"],
+    [2022,"t","Mayday","Tiakola","2022"],
+    [2022,"t","Sans nouvelle","Tiakola","2022"],
+    [2022,"t","Meuda","Tiakola","2022"],
+
+    [2023,"t","Cadeau","Aya Nakamura ft. Tiakola","2023"],
+    [2023,"t","Atasanté Part.2","Hamza ft. Tiakola","2023"],
+    [2023,"t","Tout seul","Werenoi ft. Tiakola","2023"],
+    [2023,"t","Balle dans le cœur","Ikaz Boi ft. Tiakola","2023"],
+    [2023,"t","Toute la journée","Zola ft. Tiakola","2023"],
+    [2023,"t","Délire","Joé Dwèt Filé ft. Tiakola","2023"],
+    [2023,"t","Bonsoir Paris (Mama No Cry)","S.Pri Noir ft. Tiakola","2023"],
+    [2023,"t","Miné sur Paname","Jul ft. Tiakola","2023"],
+    [2023,"t","Meridian","Dave & Tiakola","25 août 2023"],
+    [2023,"t","Special","Dave & Tiakola","25 août 2023"],
+    [2023,"a","LA MELO EST GANGX","Gazo & Tiakola","1 déc. 2023"],
+    [2023,"t","24/34","Gazo & Tiakola","1 déc. 2023"],
+    [2023,"t","Sobad","Gazo & Tiakola","1 déc. 2023"],
+    [2023,"t","A.V.S.D","Gazo & Tiakola ft. Skread","1 déc. 2023"],
+    [2023,"t","Cartier","Gazo & Tiakola","1 déc. 2023"],
+    [2023,"t","Notre Dame","Gazo & Tiakola","1 déc. 2023"],
+    [2023,"t","Interlude","Gazo & Tiakola","1 déc. 2023"],
+    [2023,"t","Afrikanbadman","Gazo & Tiakola","1 déc. 2023"],
+    [2023,"t","200K","Tiakola","1 déc. 2023"],
+    [2023,"t","Ambitions","Gazo & Tiakola ft. Kore","1 déc. 2023"],
+    [2023,"t","Mami Wata","Gazo & Tiakola","1 déc. 2023"],
+    [2023,"t","Outro","Gazo & Tiakola","1 déc. 2023"],
+
+    [2024,"a","X (EP)","Tiakola","2 mars 2024"],
+    [2024,"t","X","Tiakola","2 mars 2024"],
+    [2024,"t","#Bâtiment1","Tiakola","2 mars 2024"],
+    [2024,"t","Human Weakness","Tiakola","2 mars 2024"],
+    [2024,"t","2009'","Tiakola","2 mars 2024"],
+    [2024,"t","P&Lové","Tiakola","2 mars 2024"],
+    [2024,"t","God Bless","Tiakola, Leto & Rsko","2024"],
+    [2024,"t","500","Tiakola & La Fève","2024"],
+    [2024,"t","Solo","Tiakola ft. La Fève","2024"],
+    [2024,"t","La melo est dans la bounce","Tiakola ft. Genezio","2024"],
+    [2024,"a","BDLM Vol. 1","Tiakola","20 sept. 2024"],
+    [2024,"t","T.I.A","Tiakola","20 sept. 2024"],
+    [2024,"t","Manon B","Tiakola ft. Ryflo & Oksoow","20 sept. 2024"],
+    [2024,"t","Pona nini","Tiakola ft. Genezio & Prototype","20 sept. 2024"],
+    [2024,"t","1h55","Tiakola ft. Rsko & Hamza","20 sept. 2024"],
+    [2024,"t","Protect","Tiakola","20 sept. 2024"],
+    [2024,"t","Formidable","Tiakola","20 sept. 2024"],
+    [2024,"t","Reste-là","Tiakola","20 sept. 2024"],
+    [2024,"t","Cabrel","Tiakola","20 sept. 2024"],
+    [2024,"t","Y.J (C'est Ko)","Tiakola","20 sept. 2024"],
+    [2024,"t","Psychologique","Tiakola","20 sept. 2024"],
+    [2024,"t","Ping Pong","Tiakola","20 sept. 2024"],
+    [2024,"t","Fast Like Famille","Tiakola","20 sept. 2024"],
+    [2024,"t","Grand Prix","Tiakola","20 sept. 2024"],
+    [2024,"t","Dernière Danse","Tiakola","20 sept. 2024"],
+
+    [2026,"t","Mélo Décalé","Tiakola","2026"],
+    [2026,"t","Les diamants de Bokassa","Tiakola & Ninho","2026"],
+    [2026,"t","Badman Gangsta","Asake & Tiakola","2026 (à confirmer)"],
+    [2026,"a","WpointM","Tiakola","25 sept. 2026"],
+    [2026,"t","La Nocturne","Tiakola & Théodora","25 sept. 2026"]
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const list = $("list"), stage = $("stage"), music = $("music");
+
+  // Photo de fond
+  const slides = IMGS.map((src, i) => {
+    const s = document.createElement("div");
+    s.className = "slide" + (i === 0 ? " on" : "");
+    s.style.backgroundImage = 'url("' + src + '")';
+    $("bg").appendChild(s);
+    return s;
+  });
+  if (slides.length > 1) {
+    let cur = 0;
+    setInterval(() => {
+      slides[cur].classList.remove("on");
+      cur = (cur + 1) % slides.length;
+      void slides[cur].offsetWidth;
+      slides[cur].classList.add("on");
+    }, 7000);
+  }
+
+  // Construction de la liste (deux copies pour une boucle sans coupure)
+  const items = [];
+  function buildCopy() {
+    const copy = document.createElement("div");
+    copy.className = "col";
+    let lastYear = null;
+    D.forEach(([y, type, title, artists, date]) => {
+      if (y !== lastYear) {
+        const h = document.createElement("div");
+        h.className = "year it"; h.textContent = y;
+        copy.appendChild(h); lastYear = y;
+      }
+      const c = document.createElement("div");
+      c.className = "card it" + (type === "a" ? " album" : "");
+      const l = document.createElement("div"); l.className = "l";
+      if (type === "a") { const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = /EP/.test(title) ? "EP" : "ALBUM"; l.appendChild(tag); }
+      const t = document.createElement("div"); t.className = "t"; t.textContent = title;
+      const a = document.createElement("div"); a.className = "a"; a.textContent = artists;
+      l.appendChild(t); l.appendChild(a);
+      const d = document.createElement("div"); d.className = "d"; d.textContent = date;
+      c.appendChild(l); c.appendChild(d);
+      copy.appendChild(c);
+    });
+    const foot = document.createElement("div");
+    foot.className = "foot it";
+    foot.textContent = "Liste non exhaustive · années d'après Wikipédia";
+    copy.appendChild(foot);
+    list.appendChild(copy);
+    return copy;
+  }
+  const copy1 = buildCopy(), copy2 = buildCopy();
+
+  // Mesures
+  let H = 0, VH = innerHeight, tops = [], els = [];
+  function measureSafe() {
+    VH = innerHeight;
+    els = Array.from(list.querySelectorAll(".it"));
+    tops = els.map(e => e.offsetTop);       // relatif à .list (indépendant des transformations)
+    H = copy2.offsetTop - copy1.offsetTop;
+  }
+  measureSafe();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureSafe);
+  addEventListener("resize", measureSafe);
+
+  // Défilement
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const speeds = [1, 1.8, 0.6];
+  let sIdx = 0, running = false, held = false, entered = false;
+  let pos = -VH * 0.55;
+  let last = performance.now();
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const base = reduce ? 0 : (MUSIC_SRC && MIX_SECONDS && H ? H / MIX_SECONDS : 55);
+    if (running && !held) pos += base * speeds[sIdx] * dt;
+    if (pos >= 0) entered = true;
+    if (entered) { if (pos >= H) pos -= H; if (pos < 0) pos += H; }
+    else if (pos < -VH * 0.8) pos = -VH * 0.8;
+    list.style.transform = "translate3d(0," + (-pos) + "px,0)";
+    const mid = VH / 2;
+    for (let i = 0; i < els.length; i++) {
+      const y = tops[i] - pos;
+      const e = els[i];
+      const h = e.offsetHeight;
+      if (y > VH + 80 || y + h < -80) continue;
+      const d = Math.min(1, Math.abs(y + h / 2 - mid) / (VH * 0.55));
+      e.style.opacity = (1 - 0.72 * Math.pow(d, 1.3)).toFixed(3);
+      e.style.transform = "scale(" + (1 - 0.1 * d).toFixed(3) + ")";
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // Interactions : glisser, maintenir, molette
+  let down = false, lastY = 0;
+  stage.addEventListener("pointerdown", (e) => { down = true; held = true; lastY = e.clientY; stage.classList.add("drag"); });
+  stage.addEventListener("pointermove", (e) => { if (!down) return; pos -= (e.clientY - lastY); lastY = e.clientY; });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(n => stage.addEventListener(n, () => { down = false; held = false; stage.classList.remove("drag"); }));
+  stage.addEventListener("wheel", (e) => { pos += e.deltaY; e.preventDefault(); }, { passive: false });
+
+  // Entrée + musique
+  if (!MUSIC_SRC) document.body.classList.add("nomusic");
+  if (MUSIC_SRC) { music.src = MUSIC_SRC; music.volume = 0.7; }
+  $("enter").addEventListener("click", () => {
+    $("intro").classList.add("hide");
+    document.body.classList.add("on");
+    running = true;
+    if (MUSIC_SRC) music.play().catch(() => {});
+  });
+  $("sound").addEventListener("click", () => {
+    if (music.paused) { music.play().catch(() => {}); $("sound").textContent = "🔊"; }
+    else { music.pause(); $("sound").textContent = "🔇"; }
+  });
+  $("speed").addEventListener("click", () => {
+    sIdx = (sIdx + 1) % speeds.length;
+    $("speed").textContent = "×" + speeds[sIdx];
+  });
+</script>
+</body>
+</html>
